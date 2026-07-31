@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Moon Water Games</title>
+<style>
+  body {
+    font-family: 'Arial', sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    margin: 0;
+    padding: 20px;
+    text-align: center;
+  }
+  h1 { color: #fff; text-shadow: 2px 2px 4px #000; }
+  .game-section {
+    background: rgba(0,0,0,0.3);
+    border-radius: 15px;
+    padding: 20px;
+    margin: 20px auto;
+    max-width: 600px;
+    box-shadow: 0 8px 16px rgba(0,0,0,0.3);
+  }
+  canvas { background: #000; border: 3px solid #fff; border-radius: 10px; }
+  button {
+    background: #ff6b6b; color: white; border: none; padding: 10px 20px;
+    border-radius: 8px; font-size: 16px; cursor: pointer; margin: 5px;
+  }
+  button:hover { background: #ee5a6f; }
+  input { padding: 8px; border-radius: 5px; border: none; margin: 5px; }
+  .score { font-size: 20px; font-weight: bold; color: #ffd93d; }
+</style>
+</head>
+<body>
+
+<h1>🌙 Moon Water Games 🌊</h1>
+
+<!-- 1. DENSITY DETECTOR -->
+<div class="game-section">
+  <h2>1. Density Detector</h2>
+  <p>Find Density = Mass / Volume</p>
+  <input type="number" id="mass" placeholder="Mass kg">
+  <input type="number" id="volume" placeholder="Volume m3">
+  <button onclick="calcDensity()">Calculate</button>
+  <p id="densityResult" class="score"></p>
+</div>
+
+<!-- 2. CAR GAME -->
+<div class="game-section">
+  <h2>2. Car Dodge Game</h2>
+  <p>Use LEFT / RIGHT arrows to dodge</p>
+  <canvas id="carCanvas" width="300" height="400"></canvas>
+  <p class="score">Score: <span id="carScore">0</span></p>
+  <button onclick="startCarGame()">Start</button>
+</div>
+
+<!-- 3. FLAP MALSAWMZUALA -->
+<div class="game-section">
+  <h2>3. Flap Malsawmzuala</h2>
+  <p>Tap / Space to flap</p>
+  <canvas id="flapCanvas" width="300" height="400"></canvas>
+  <p class="score">Score: <span id="flapScore">0</span></p>
+  <button onclick="startFlapGame()">Start</button>
+</div>
+
+<!-- 4. KICK MALSAWMZUALA -->
+<div class="game-section">
+  <h2>4. Kick Malsawmzuala</h2>
+  <p>Click the target to score!</p>
+  <canvas id="kickCanvas" width="300" height="300"></canvas>
+  <p class="score">Score: <span id="kickScore">0</span></p>
+  <button onclick="startKickGame()">Start</button>
+</div>
+
+<script>
+// 1. DENSITY
+function calcDensity() {
+  let m = parseFloat(document.getElementById('mass').value);
+  let v = parseFloat(document.getElementById('volume').value);
+  if(v > 0) {
+    let d = (m/v).toFixed(2);
+    document.getElementById('densityResult').innerText = "Density = " + d + " kg/m3";
+  } else {
+    document.getElementById('densityResult').innerText = "Enter valid numbers";
+  }
+}
+
+// 2. CAR GAME
+let carCanvas = document.getElementById('carCanvas');
+let carCtx = carCanvas.getContext('2d');
+let carX = 130, carY = 350, carScore = 0, obstacles = [], carRunning = false;
+function startCarGame(){ carScore=0; obstacles=[]; carRunning=true; gameLoopCar(); }
+document.addEventListener('keydown', e => {
+  if(e.key==='ArrowLeft' && carX>0) carX-=20;
+  if(e.key==='ArrowRight' && carX<260) carX+=20;
+});
+function gameLoopCar(){
+  if(!carRunning) return;
+  carCtx.clearRect(0,0,300,400);
+  carCtx.fillStyle='blue'; carCtx.fillRect(carX, carY, 40, 20);
+  if(Math.random()<0.03) obstacles.push({x:Math.random()*260, y:0});
+  obstacles.forEach((o,i)=>{
+    o.y+=4; carCtx.fillStyle='red'; carCtx.fillRect(o.x,o.y,40,20);
+    if(o.y>carY && o.x<carX+40 && o.x+40>carX){ carRunning=false; alert("Crash! Score: "+carScore); }
+    if(o.y>400){ obstacles.splice(i,1); carScore++; document.getElementById('carScore').innerText=carScore; }
+  });
+  requestAnimationFrame(gameLoopCar);
+}
+
+// 3. FLAP GAME
+let flapCanvas = document.getElementById('flapCanvas');
+let flapCtx = flapCanvas.getContext('2d');
+let birdY=200, birdV=0, pipes=[], flapScore=0, flapRunning=false;
+function startFlapGame(){ birdY=200; birdV=0; pipes=[]; flapScore=0; flapRunning=true; gameLoopFlap(); }
+document.addEventListener('keydown', e => { if(e.key===' ') birdV=-5; });
+flapCanvas.addEventListener('click', ()=> birdV=-5);
+function gameLoopFlap(){
+  if(!flapRunning) return;
+  flapCtx.clearRect(0,0,300,400);
+  birdV+=0.3; birdY+=birdV;
+  flapCtx.fillStyle='yellow'; flapCtx.beginPath(); flapCtx.arc(50,birdY,10,0,Math.PI*2); flapCtx.fill();
+  if(Math.random()<0.02) pipes.push({x:300, gap:Math.random()*200+50});
+  pipes.forEach((p,i)=>{
+    p.x-=3; flapCtx.fillStyle='green'; flapCtx.fillRect(p.x,0,30,p.gap); flapCtx.fillRect(p.x,p.gap+60,30,400);
+    if(p.x<50 && p.x>20 && (birdY<p.gap || birdY>p.gap+60)){ flapRunning=false; alert("Game Over! Score: "+flapScore); }
+    if(p.x<20){ pipes.splice(i,1); flapScore++; document.getElementById('flapScore').innerText=flapScore; }
+  });
+  if(birdY>400 || birdY<0){ flapRunning=false; alert("Game Over! Score: "+flapScore); }
+  requestAnimationFrame(gameLoopFlap);
+}
+
+// 4. KICK GAME
+let kickCanvas = document.getElementById('kickCanvas');
+let kickCtx = kickCanvas.getContext('2d');
+let targetX=150, targetY=150, kickScore=0;
+function startKickGame(){ drawTarget(); }
+function drawTarget(){
+  kickCtx.clearRect(0,0,300,300);
+  kickCtx.fillStyle='red'; kickCtx.beginPath(); kickCtx.arc(targetX,targetY,20,0,Math.PI*2); kickCtx.fill();
+}
+kickCanvas.addEventListener('click', e=>{
+  let rect=kickCanvas.getBoundingClientRect();
+  let x=e.clientX-rect.left, y=e.clientY-rect.top;
+  if(Math.sqrt((x-targetX)**2+(y-targetY)**2)<20){
+    kickScore++; document.getElementById('kickScore').innerText=kickScore;
+    targetX=Math.random()*260+20; targetY=Math.random()*260+20; drawTarget();
+  }
+});
+drawTarget();
+</script>
+
+</body>
+</html>
